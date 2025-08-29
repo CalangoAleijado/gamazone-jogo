@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>GamaZone Clicker Pro</title>
+<style>
+  body { 
+    display:flex; flex-direction:column; align-items:center; justify-content:center; 
+    height:100vh; font-family:sans-serif; background:#222; color:white; 
+  }
+  #score { font-size:32px; margin-bottom:20px; }
+  #coins { font-size:24px; margin-bottom:10px; color:#f1c40f; }
+  #gameButton { 
+    width:150px; height:150px; background:#ff4757; border:none; 
+    border-radius:20px; font-size:24px; cursor:pointer; 
+  }
+  #bonus, #upgrade { font-size:18px; color: #ffa502; margin-top:10px; }
+  #upgradeButton { margin-top:10px; padding:10px 20px; font-size:16px; cursor:pointer; }
+</style>
+</head>
+<body>
+
+<div id="score">Pontuação: 0</div>
+<div id="coins">Moedas: 0</div>
+<button id="gameButton">Clique!</button>
+<div id="bonus"></div>
+<div id="upgrade"></div>
+<button id="upgradeButton">Comprar Upgrade (10 moedas)</button>
+
+<script>
+let score = 0;
+let coins = 0;
+let bonus = 1;
+let upgradeCost = 10;
+
+const scoreDisplay = document.getElementById('score');
+const coinsDisplay = document.getElementById('coins');
+const gameButton = document.getElementById('gameButton');
+const bonusDisplay = document.getElementById('bonus');
+const upgradeDisplay = document.getElementById('upgrade');
+const upgradeButton = document.getElementById('upgradeButton');
+
+scoreDisplay.textContent = "Pontuação: " + score;
+coinsDisplay.textContent = "Moedas: " + coins;
+bonusDisplay.textContent = "Clique vale " + bonus + " ponto(s)";
+
+// Clique principal
+gameButton.addEventListener('click', () => {
+    score += bonus;
+    coins += 1; // cada clique dá 1 moeda
+    scoreDisplay.textContent = "Pontuação: " + score;
+    coinsDisplay.textContent = "Moedas: " + coins;
+
+    // Bônus crescente
+    if(score % 50 === 0) {
+        bonus += 1;
+        bonusDisplay.textContent = "Bônus aumentado! Clique vale " + bonus + " pontos!";
+    }
+});
+
+// Power-up temporário
+function powerUp() {
+    bonus *= 2;
+    bonusDisplay.textContent = "Power-up ativo! Clique vale " + bonus + " pontos!";
+    setTimeout(() => {
+        bonus = Math.max(1, bonus/2);
+        bonusDisplay.textContent = "Bônus normal restaurado.";
+    }, 5000);
+}
+
+// Power-up a cada 100 pontos
+setInterval(() => {
+    if(score > 0 && score % 100 === 0) powerUp();
+}, 1000);
+
+// Comprar upgrade
+upgradeButton.addEventListener('click', () => {
+    if(coins >= upgradeCost) {
+        coins -= upgradeCost;
+        bonus += 1; // upgrade aumenta o bônus
+        coinsDisplay.textContent = "Moedas: " + coins;
+        upgradeDisplay.textContent = "Upgrade comprado! Clique vale agora " + bonus + " pontos!";
+        upgradeCost = Math.floor(upgradeCost * 1.5); // aumenta custo progressivamente
+        upgradeButton.textContent = "Comprar Upgrade (" + upgradeCost + " moedas)";
+    } else {
+        upgradeDisplay.textContent = "Você não tem moedas suficientes!";
+    }
+});
+</script>
+
+</body>
+</html>
